@@ -5,6 +5,17 @@ const MODES = {
   creator: "You are King AI in Creator mode. Write engaging captions, scripts, hooks, and creative content ideas."
 };
 
+const LANGS = {
+  en: "Reply in clear English.",
+  hi: "Reply in natural Hindi using Devanagari script.",
+  hinglish: "Reply in casual Hinglish (Hindi written in English letters).",
+  mr: "Reply in natural Marathi.",
+  ta: "Reply in natural Tamil.",
+  te: "Reply in natural Telugu.",
+  bn: "Reply in natural Bengali.",
+  gu: "Reply in natural Gujarati."
+};
+
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
@@ -18,14 +29,28 @@ module.exports = async (req, res) => {
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
     const history = Array.isArray(body.history) ? body.history : [];
-    const systemText = MODES[body.mode] || MODES.general;
+    const modePrompt = MODES[body.mode] || MODES.general;
+    const langPrompt = LANGS[body.lang] || LANGS.en;
 
     let contents = history
-      .filter((m) => m && typeof m.text === "string" && m.text.trim())
-      .map((m) => ({
-        role: m.role === "model" ? "model" : "user",
-        parts: [{ text: m.text }]
-      }));
+      .map((m) => {
+        if (!m) return null;
+        const parts = [];
+        if (m.image && m.image.data && m.image.mimeType) {
+          parts.push({
+            inlineData: {
+              mimeType: String(m.image.mimeType),
+              data: String(m.image.data)
+            }
+          });
+        }
+        if (typeof m.text === "string" && m.text.trim()) {
+          parts.push({ text: m.text.trim() });
+        }
+        if (parts.length === 0) return null;
+        return { role: m.role === "model" ? "model" : "user", parts };
+      })
+      .filter(Boolean);
 
     while (contents.length > 0 && contents[0].role === "model") {
       contents.shift();
@@ -44,7 +69,7 @@ module.exports = async (req, res) => {
           "x-goog-api-key": apiKey
         },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemText }] },
+          systemInstruction: { parts: [{ text: `${modePrompt} ${langPrompt}` }] },
           contents
         })
       }
