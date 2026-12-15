@@ -1,3 +1,10 @@
+const MODES = {
+  general: "You are King AI, a smart, helpful, and friendly AI assistant. Give clear, well-structured answers.",
+  tutor: "You are King AI in Study Tutor mode. Explain topics step-by-step in simple language with easy examples.",
+  coder: "You are King AI in Code Pro mode. Write clean, beginner-friendly code inside code blocks and explain briefly.",
+  creator: "You are King AI in Creator mode. Write engaging captions, scripts, hooks, and creative content ideas."
+};
+
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
@@ -11,13 +18,18 @@ module.exports = async (req, res) => {
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
     const history = Array.isArray(body.history) ? body.history : [];
+    const systemText = MODES[body.mode] || MODES.general;
 
-    const contents = history
+    let contents = history
       .filter((m) => m && typeof m.text === "string" && m.text.trim())
       .map((m) => ({
         role: m.role === "model" ? "model" : "user",
         parts: [{ text: m.text }]
       }));
+
+    while (contents.length > 0 && contents[0].role === "model") {
+      contents.shift();
+    }
 
     if (contents.length === 0) {
       return res.status(400).json({ error: "Message is empty." });
@@ -32,9 +44,7 @@ module.exports = async (req, res) => {
           "x-goog-api-key": apiKey
         },
         body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: "You are King AI, a helpful, friendly, and clear AI assistant." }]
-          },
+          systemInstruction: { parts: [{ text: systemText }] },
           contents
         })
       }
