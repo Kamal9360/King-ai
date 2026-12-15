@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>King AI</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#18181b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="King AI" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -13,47 +19,41 @@
       --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --font-serif: "Newsreader", Georgia, serif;
       --font-mono: "JetBrains Mono", ui-monospace, monospace;
+      --bg: #f7f6f2;
       --ink: #18181b;
       --ink-muted: #52525b;
-      --surface: rgba(255, 255, 255, 0.88);
-      --surface-solid: #ffffff;
+      --surface: #ffffff;
+      --header-bg: rgba(255, 255, 255, 0.88);
       --border: rgba(24, 24, 27, 0.1);
       --user-bg: #18181b;
       --user-ink: #fafafa;
-      --shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+      --shadow: 0 2px 14px rgba(0, 0, 0, 0.04);
     }
     body {
       font-family: var(--font-sans);
       color: var(--ink);
+      background-color: var(--bg);
+      background-size: cover;
+      background-position: center;
       height: 100vh;
       height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      background-color: #f4f3ef;
       -webkit-font-smoothing: antialiased;
     }
-    /* Real photograph backdrop */
-    .backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      background-size: cover;
-      background-position: center;
-      transition: background-image 0.35s ease;
-    }
-    .backdrop-scrim {
+    .scrim {
       position: fixed;
       inset: 0;
       z-index: -1;
-      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.42), rgba(248, 247, 244, 0.55));
+      pointer-events: none;
+      background: transparent;
     }
-    /* Sidebar */
+    body.has-bg .scrim { background: rgba(255, 255, 255, 0.45); }
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(24, 24, 27, 0.28);
-      backdrop-filter: blur(2px);
+      background: rgba(24, 24, 27, 0.25);
       z-index: 20;
       display: none;
     }
@@ -64,8 +64,7 @@
       left: 0;
       bottom: 0;
       width: 276px;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(20px);
+      background: #ffffff;
       border-right: 1px solid var(--border);
       z-index: 30;
       transform: translateX(-100%);
@@ -81,7 +80,7 @@
       align-items: center;
       margin-bottom: 16px;
     }
-    .side-title { font-weight: 600; font-size: 0.85rem; color: var(--ink-muted); letter-spacing: 0.02em; text-transform: uppercase; }
+    .side-title { font-weight: 600; font-size: 0.82rem; color: var(--ink-muted); letter-spacing: 0.04em; text-transform: uppercase; }
     .icon-btn {
       background: var(--surface);
       color: var(--ink);
@@ -126,7 +125,7 @@
       font-size: 0.88rem;
     }
     .chat-item.active {
-      background: rgba(24, 24, 27, 0.07);
+      background: rgba(24, 24, 27, 0.06);
       color: var(--ink);
       font-weight: 600;
     }
@@ -153,11 +152,10 @@
       font-size: 0.86rem;
       cursor: pointer;
     }
-    /* Header */
     header {
-      background: rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: var(--header-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
       padding: 10px 14px;
       display: flex;
@@ -175,11 +173,20 @@
     }
     .header-left { display: flex; align-items: center; gap: 10px; }
     .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       font-family: var(--font-serif);
       font-size: 1.35rem;
       font-weight: 600;
       letter-spacing: -0.02em;
       color: var(--ink);
+    }
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      object-fit: cover;
     }
     .controls-row {
       max-width: 820px;
@@ -202,7 +209,6 @@
       font-weight: 500;
       outline: none;
     }
-    /* Chat area */
     #chat {
       flex: 1;
       overflow-y: auto;
@@ -216,11 +222,9 @@
     }
     .welcome {
       margin: auto 0;
-      padding: 28px 22px;
-      background: rgba(255, 255, 255, 0.86);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.9);
+      padding: 26px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 18px;
       box-shadow: var(--shadow);
     }
@@ -239,7 +243,7 @@
       gap: 8px;
     }
     .chip {
-      background: var(--surface-solid);
+      background: #fafafa;
       border: 1px solid var(--border);
       color: var(--ink);
       padding: 12px 13px;
@@ -250,7 +254,6 @@
       text-align: left;
       line-height: 1.4;
       cursor: pointer;
-      transition: border-color 0.15s ease;
     }
     .chip span { display: block; font-size: 0.78rem; color: var(--ink-muted); font-weight: 400; margin-top: 2px; }
     .msg-wrap { display: flex; flex-direction: column; max-width: 88%; }
@@ -270,9 +273,8 @@
       border-bottom-right-radius: 4px;
     }
     .msg-wrap.bot .msg {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.95);
+      background: var(--surface);
+      border: 1px solid var(--border);
       color: var(--ink);
       border-bottom-left-radius: 4px;
     }
@@ -302,7 +304,7 @@
       line-height: 1.5;
     }
     .msg code {
-      background: rgba(24, 24, 27, 0.07);
+      background: rgba(24, 24, 27, 0.06);
       padding: 2px 5px;
       border-radius: 4px;
       font-family: var(--font-mono);
@@ -311,8 +313,7 @@
     .msg pre code { background: none; padding: 0; }
     .msg-actions { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
     .act-btn {
-      background: rgba(255, 255, 255, 0.84);
-      backdrop-filter: blur(8px);
+      background: var(--surface);
       border: 1px solid var(--border);
       color: var(--ink-muted);
       font-family: var(--font-sans);
@@ -358,7 +359,6 @@
       0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
       40% { transform: scale(1); opacity: 1; }
     }
-    /* Bottom input */
     .input-wrap {
       padding: 8px 14px 16px;
       max-width: 820px;
@@ -369,7 +369,7 @@
       display: none;
       align-items: center;
       gap: 10px;
-      background: var(--surface-solid);
+      background: var(--surface);
       border: 1px solid var(--border);
       padding: 6px 10px;
       border-radius: 12px;
@@ -383,9 +383,8 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.95);
+      background: var(--surface);
+      border: 1px solid var(--border);
       padding: 7px 8px 7px 10px;
       border-radius: 16px;
       box-shadow: var(--shadow);
@@ -431,8 +430,7 @@
   </style>
 </head>
 <body>
-  <div id="backdrop" class="backdrop"></div>
-  <div id="scrim" class="backdrop-scrim"></div>
+  <div class="scrim"></div>
   <div class="overlay" id="overlay" onclick="toggleSidebar(false)"></div>
 
   <aside id="sidebar">
@@ -453,13 +451,18 @@
         <button class="icon-btn" onclick="toggleSidebar(true)" aria-label="Menu">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
-        <div class="brand">King AI</div>
+        <div class="brand">
+          <img src="/icon.svg" alt="" class="brand-logo" onerror="this.style.display='none'" />
+          <span>King AI</span>
+        </div>
       </div>
-      <select id="themeSelect" class="pill-select" style="flex:0; min-width:128px" onchange="applyTheme(this.value)">
-        <option value="meadow">Green Meadow</option>
-        <option value="alpine">Mountain Morning</option>
-        <option value="ocean">Ocean Horizon</option>
-        <option value="paper">Clean Paper</option>
+      <input type="file" id="bgInput" accept="image/*" hidden />
+      <select id="themeSelect" class="pill-select" style="flex:0; min-width:128px" onchange="handleThemeChange(this.value)">
+        <option value="paper">Warm Paper</option>
+        <option value="white">Pure White</option>
+        <option value="mist">Morning Mist</option>
+        <option value="linen">Warm Linen</option>
+        <option value="custom">My Photo...</option>
       </select>
     </div>
     <div class="controls-row">
@@ -505,28 +508,15 @@
 
   <script>
     const STORAGE_KEY = "king_ai_v3";
+    const BG_KEY = "king_ai_custom_bg";
     const THEMES = {
-      meadow: {
-        bg: "url('https://images.unsplash.com/photo-1696873849175-6f7d099511ca?auto=format&fit=crop&w=1600&q=80')",
-        scrim: "linear-gradient(to bottom, rgba(255,255,255,0.42), rgba(248,247,244,0.58))"
-      },
-      alpine: {
-        bg: "url('https://images.unsplash.com/photo-1618512977764-31e9f8b51645?auto=format&fit=crop&w=1600&q=80')",
-        scrim: "linear-gradient(to bottom, rgba(255,255,255,0.45), rgba(248,247,244,0.62))"
-      },
-      ocean: {
-        bg: "url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80')",
-        scrim: "linear-gradient(to bottom, rgba(255,255,255,0.45), rgba(248,247,244,0.62))"
-      },
-      paper: {
-        bg: "none",
-        scrim: "#f7f6f2"
-      }
+      paper: { bg: "#f7f6f2", surface: "#ffffff" },
+      white: { bg: "#ffffff", surface: "#fafafa" },
+      mist: { bg: "#edf1f5", surface: "#ffffff" },
+      linen: { bg: "#f4efe6", surface: "#fcfbf8" }
     };
     const LANG_CODES = { en: "en-IN", hi: "hi-IN", hinglish: "en-IN", mr: "mr-IN", ta: "ta-IN", te: "te-IN", bn: "bn-IN", gu: "gu-IN" };
 
-    const backdrop = document.getElementById("backdrop");
-    const scrim = document.getElementById("scrim");
     const chatEl = document.getElementById("chat");
     const chatListEl = document.getElementById("chatList");
     const formEl = document.getElementById("chatForm");
@@ -535,6 +525,7 @@
     const modeSelect = document.getElementById("modeSelect");
     const langSelect = document.getElementById("langSelect");
     const themeSelect = document.getElementById("themeSelect");
+    const bgInput = document.getElementById("bgInput");
     const imgInput = document.getElementById("imgInput");
     const imgPreview = document.getElementById("imgPreview");
     const previewThumb = document.getElementById("previewThumb");
@@ -551,7 +542,7 @@
         if (saved && Array.isArray(saved.chats) && saved.chats.length > 0) return saved;
       } catch {}
       const id = Date.now().toString();
-      return { theme: "meadow", lang: "en", activeId: id, chats: [{ id, title: "New conversation", mode: "general", messages: [] }] };
+      return { theme: "paper", lang: "en", activeId: id, chats: [{ id, title: "New conversation", mode: "general", messages: [] }] };
     }
 
     function saveState() {
@@ -568,15 +559,69 @@
       return state.chats.find((c) => c.id === state.activeId) || state.chats[0];
     }
 
+    function handleThemeChange(val) {
+      if (val === "custom") {
+        bgInput.click();
+        themeSelect.value = state.theme || "paper";
+        return;
+      }
+      applyTheme(val);
+    }
+
     function applyTheme(name) {
-      const key = THEMES[name] ? name : "meadow";
+      if (name === "custom") {
+        const customUrl = localStorage.getItem(BG_KEY);
+        if (customUrl) {
+          document.body.style.backgroundImage = `url('${customUrl}')`;
+          document.body.classList.add("has-bg");
+          document.documentElement.style.setProperty("--surface", "rgba(255,255,255,0.92)");
+          state.theme = "custom";
+          themeSelect.value = "custom";
+          saveState();
+          return;
+        }
+        name = "paper";
+      }
+      const key = THEMES[name] ? name : "paper";
       const t = THEMES[key];
+      document.body.style.backgroundImage = "none";
+      document.body.classList.remove("has-bg");
+      document.documentElement.style.setProperty("--bg", t.bg);
+      document.documentElement.style.setProperty("--surface", t.surface);
       state.theme = key;
       themeSelect.value = key;
-      backdrop.style.backgroundImage = t.bg;
-      scrim.style.background = t.scrim;
       saveState();
     }
+
+    bgInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const max = 1280;
+          let w = img.width, h = img.height;
+          if (w > max || h > max) {
+            if (w > h) { h = Math.round((h * max) / w); w = max; }
+            else { w = Math.round((w * max) / h); h = max; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+          try {
+            localStorage.setItem(BG_KEY, dataUrl);
+            applyTheme("custom");
+          } catch {
+            alert("That image is too large to save. Please try a smaller photo.");
+          }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      bgInput.value = "";
+    });
 
     function toggleSidebar(open) {
       document.getElementById("sidebar").classList.toggle("open", open);
@@ -931,7 +976,8 @@
       recognition.onerror = () => micBtn.classList.remove("listening");
     }
 
-    applyTheme(state.theme || "meadow");
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+    applyTheme(state.theme || "paper");
     renderAll();
   </script>
 </body>
