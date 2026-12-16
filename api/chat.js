@@ -65,7 +65,13 @@ module.exports = async (req, res) => {
         },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemText }] },
-          contents
+          contents,
+          generationConfig: {
+            thinkingConfig: {
+              thinkingLevel: "LOW",
+              includeThoughts: true
+            }
+          }
         })
       }
     );
@@ -77,11 +83,13 @@ module.exports = async (req, res) => {
       return res.status(response.status).json({ error: msg });
     }
 
+    const parts = data?.candidates?.[0]?.content?.parts || [];
+    const thought = parts.filter((p) => p.thought && p.text).map((p) => p.text).join("\n").trim();
     const reply =
-      data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") ||
+      parts.filter((p) => !p.thought && p.text).map((p) => p.text).join("").trim() ||
       "Sorry, I couldn't generate a response.";
 
-    return res.status(200).json({ reply });
+    return res.status(200).json({ reply, thought });
   } catch (err) {
     return res.status(500).json({ error: err.message || "Server error" });
   }
