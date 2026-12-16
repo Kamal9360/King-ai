@@ -263,7 +263,7 @@
       margin-bottom: 8px;
       object-fit: cover;
     }
-    /* Thinking loader & collapsible Thought */
+    /* Rotating ring around stationary K loader & collapsible Thought */
     .think-row {
       display: flex;
       align-items: center;
@@ -275,26 +275,20 @@
     }
     .logo-spinner {
       position: relative;
-      width: 24px;
-      height: 24px;
+      width: 28px;
+      height: 28px;
       display: grid;
       place-items: center;
       flex-shrink: 0;
     }
-    .logo-spinner::before {
-      content: "";
+    .logo-spinner svg {
       position: absolute;
-      inset: -3px;
-      border-radius: 50%;
-      border: 2px solid rgba(24, 24, 27, 0.14);
-      border-top-color: #18181b;
-      animation: spin 0.85s linear infinite;
+      inset: 0;
+      width: 100%;
+      height: 100%;
     }
-    .logo-spinner img, .thought-btn img {
-      width: 18px;
-      height: 18px;
-      border-radius: 5px;
-      object-fit: cover;
+    .logo-spinner .spin-ring {
+      animation: spin 1.2s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
     .thought-box {
@@ -314,6 +308,12 @@
       font-weight: 500;
       cursor: pointer;
       padding: 2px 0;
+    }
+    .thought-btn img {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      object-fit: cover;
     }
     .thought-btn svg { transition: transform 0.2s ease; }
     .thought-btn.open svg { transform: rotate(180deg); }
@@ -845,7 +845,36 @@
       loadWrap.innerHTML = `
         <div class="msg">
           <div class="think-row">
-            <div class="logo-spinner"><img src="/icon.svg" alt="" onerror="this.style.display='none'" /></div>
+            <div class="logo-spinner">
+              <svg class="spin-ring" viewBox="0 0 512 512">
+                <defs>
+                  <linearGradient id="ringSilver" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#cbd5e1" />
+                    <stop offset="50%" stop-color="#94a3b8" />
+                    <stop offset="100%" stop-color="#475569" />
+                  </linearGradient>
+                </defs>
+                <g transform="translate(256 256) scale(1.42) translate(-256 -256)">
+                  <path d="M146 336 A136 136 0 0 1 146 176 M220 125 A136 136 0 0 1 288 124 M362 171 A136 136 0 0 1 362 341 M288 388 A136 136 0 0 1 220 387"
+                        fill="none" stroke="url(#ringSilver)" stroke-width="26" stroke-linecap="butt" />
+                </g>
+              </svg>
+              <svg viewBox="0 0 512 512">
+                <defs>
+                  <linearGradient id="kSilver" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#e2e8f0" />
+                    <stop offset="50%" stop-color="#94a3b8" />
+                    <stop offset="100%" stop-color="#475569" />
+                  </linearGradient>
+                </defs>
+                <g transform="translate(256 256) scale(1.42) translate(-256 -256)">
+                  <path d="M158 124 L204 104 V236 L304 126 H362 L244 256 L362 386 H304 L204 276 V408 L158 388 Z"
+                        fill="#ffffff" stroke="#ffffff" stroke-width="22" stroke-linejoin="round" />
+                  <path d="M158 124 L204 104 V236 L304 126 H362 L244 256 L362 386 H304 L204 276 V408 L158 388 Z"
+                        fill="url(#kSilver)" />
+                </g>
+              </svg>
+            </div>
             <span>Thinking...</span>
           </div>
         </div>`;
