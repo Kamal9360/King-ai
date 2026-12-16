@@ -1,21 +1,3 @@
-const MODES = {
-  general: "You are King AI, a smart, helpful, and friendly AI assistant. Give clear, well-structured answers.",
-  tutor: "You are King AI in Study Tutor mode. Explain topics step-by-step in simple language with easy examples.",
-  coder: "You are King AI in Code Pro mode. Write clean, beginner-friendly code inside code blocks and explain briefly.",
-  creator: "You are King AI in Creator mode. Write engaging captions, scripts, hooks, and creative content ideas."
-};
-
-const LANGS = {
-  en: "Reply in clear English.",
-  hi: "Reply in natural Hindi using Devanagari script.",
-  hinglish: "Reply in casual Hinglish (Hindi written in English letters).",
-  mr: "Reply in natural Marathi.",
-  ta: "Reply in natural Tamil.",
-  te: "Reply in natural Telugu.",
-  bn: "Reply in natural Bengali.",
-  gu: "Reply in natural Gujarati."
-};
-
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
@@ -29,8 +11,21 @@ module.exports = async (req, res) => {
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
     const history = Array.isArray(body.history) ? body.history : [];
-    const modePrompt = MODES[body.mode] || MODES.general;
-    const langPrompt = LANGS[body.lang] || LANGS.en;
+
+    const today = new Date().toLocaleDateString("en-IN", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      timeZone: "Asia/Kolkata"
+    });
+
+    const systemText = [
+      `You are King AI, a smart, helpful, and natural AI assistant. Today's date in India is ${today}.`,
+      "Automatically detect and match the language and script of the user's message (reply in English if they write English, Hindi Devanagari if they write Hindi, Hinglish if they write Hindi using English letters, or any language they write or ask for).",
+      "Automatically adapt your reply style to the task without mentioning modes: teach step-by-step with easy examples for study or math questions, give clean code blocks for programming questions, write engaging copy or scripts for creative requests, and give clear concise answers for general chat.",
+      "Be honest if you do not have live real-time news, scores, or breaking updates rather than guessing."
+    ].join(" ");
 
     let contents = history
       .map((m) => {
@@ -69,7 +64,7 @@ module.exports = async (req, res) => {
           "x-goog-api-key": apiKey
         },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: `${modePrompt} ${langPrompt}` }] },
+          systemInstruction: { parts: [{ text: systemText }] },
           contents
         })
       }
