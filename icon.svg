@@ -7,7 +7,7 @@
       <stop offset="100%" stop-color="#475569" />
     </linearGradient>
   </defs>
-  <g transform="translate(256 256) scale(1.42) translate(-256 -256)">
+  <g transform="translate(256 256) scale(0.95) translate(-256 -256)">
     <path d="M146 336 A136 136 0 0 1 146 176 M220 125 A136 136 0 0 1 288 124 M362 171 A136 136 0 0 1 362 341 M288 388 A136 136 0 0 1 220 387"
           fill="none" stroke="url(#silver)" stroke-width="24" stroke-linecap="butt" />
     <path d="M158 124 L204 104 V236 L304 126 H362 L244 256 L362 386 H304 L204 276 V408 L158 388 Z"
