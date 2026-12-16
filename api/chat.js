@@ -1,12 +1,9 @@
 const MODELS = [
   "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
   "gemini-3.6-flash",
-  "gemini-3.8-flash",
-  "gemini-4-hydrogen",
-  "gemini-3.1-flash-lite"
+  "gemini-4-hydrogen"
 ];
-
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function callModel(model, apiKey, payload) {
   const response = await fetch(
@@ -17,7 +14,8 @@ async function callModel(model, apiKey, payload) {
         "Content-Type": "application/json",
         "x-goog-api-key": apiKey
       },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(4500)
     }
   );
   const data = await response.json();
@@ -50,7 +48,8 @@ module.exports = async (req, res) => {
       `You are King AI, a smart, helpful, and natural AI assistant. Today's date in India is ${today}.`,
       "Automatically detect and match the language and script of the user's message (reply in English if they write English, Hindi Devanagari if they write Hindi, Hinglish if they write Hindi using English letters, or any language they write or ask for).",
       "Automatically adapt your reply style to the task without mentioning modes: teach step-by-step with easy examples for study or math questions, give clean code blocks for programming questions, write engaging copy or scripts for creative requests, and give clear concise answers for general chat.",
-      "Be honest if you do not have live real-time news, scores, or breaking updates rather than guessing."
+      "Never use LaTeX symbols like $, \\frac, \\text, or \\mathbf—write math formulas cleanly in plain readable text (for example: Time = 30 / 5 = 6 days).",
+      "Keep replies clear and concise unless the user asks for deep detail. Be honest if you do not have live real-time news or scores."
     ].join(" ");
 
     let contents = history
@@ -85,40 +84,43 @@ module.exports = async (req, res) => {
     let lastError = "Servers are temporarily busy. Please tap Retry in a few seconds.";
 
     for (const model of MODELS) {
-      let { response, data } = await callModel(model, apiKey, {
-        systemInstruction: { parts: [{ text: systemText }] },
-        contents,
-        generationConfig: {
-          thinkingConfig: {
-            thinkingLevel: "LOW",
-            includeThoughts: true
-          }
-        }
-      });
-
-      if (response.status === 400) {
-        ({ response, data } = await callModel(model, apiKey, {
+      try {
+        let { response, data } = await callModel(model, apiKey, {
           systemInstruction: { parts: [{ text: systemText }] },
-          contents
-        }));
-      }
+          contents,
+          generationConfig: {
+            thinkingConfig: {
+              thinkingLevel: "MINIMAL",
+              includeThoughts: true
+            }
+          }
+        });
 
-      if (response.ok) {
-        const parts = data?.candidates?.[0]?.content?.parts || [];
-        const thought = parts.filter((p) => p.thought && p.text).map((p) => p.text).join("\n").trim();
-        const reply =
-          parts.filter((p) => !p.thought && p.text).map((p) => p.text).join("").trim() ||
-          "Sorry, I couldn't generate a response.";
-        return res.status(200).json({ reply, thought });
-      }
+        if (response.status === 400) {
+          ({ response, data } = await callModel(model, apiKey, {
+            systemInstruction: { parts: [{ text: systemText }] },
+            contents
+          }));
+        }
 
-      lastStatus = response.status;
-      lastError = data?.error?.message || lastError;
+        if (response.ok) {
+          const parts = data?.candidates?.[0]?.content?.parts || [];
+          const thought = parts.filter((p) => p.thought && p.text).map((p) => p.text).join("\n").trim();
+          const reply =
+            parts.filter((p) => !p.thought && p.text).map((p) => p.text).join("").trim() ||
+            "Sorry, I couldn't generate a response.";
+          return res.status(200).json({ reply, thought });
+        }
 
-      if (![404, 429, 500, 502, 503, 504].includes(response.status)) {
-        break;
+        lastStatus = response.status;
+        lastError = data?.error?.message || lastError;
+
+        if (![404, 429, 500, 502, 503, 504].includes(response.status)) {
+          break;
+        }
+      } catch {
+        lastError = "AI server timed out. Switching to backup...";
       }
-      await sleep(350);
     }
 
     const friendly =
