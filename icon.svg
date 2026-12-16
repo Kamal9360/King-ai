@@ -1,9 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="88 88 336 336">
   <defs>
-    <radialGradient id="bg" cx="35%" cy="30%" r="75%">
-      <stop offset="0%" stop-color="#1e293b" />
-      <stop offset="100%" stop-color="#09090b" />
-    </radialGradient>
     <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#ffffff" />
       <stop offset="45%" stop-color="#cbd5e1" />
@@ -14,7 +10,6 @@
       <path d="M158 124 L204 104 V236 L304 126 H362 L244 256 L362 386 H304 L204 276 V408 L158 388 Z" fill="#000000" stroke="#000000" stroke-width="22" stroke-linejoin="miter" />
     </mask>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)" />
   <circle cx="256" cy="256" r="136" fill="none" stroke="url(#steel)" stroke-width="24" mask="url(#cut)" />
   <path d="M158 124 L204 104 V236 L304 126 H362 L244 256 L362 386 H304 L204 276 V408 L158 388 Z" fill="url(#steel)" />
 </svg>
