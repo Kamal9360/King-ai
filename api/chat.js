@@ -1,3 +1,29 @@
+const MODELS = [
+  "gemini-3.5-flash-lite",
+  "gemini-3.6-flash",
+  "gemini-3.8-flash",
+  "gemini-4-hydrogen",
+  "gemini-3.1-flash-lite"
+];
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function callModel(model, apiKey, payload) {
+  const response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey
+      },
+      body: JSON.stringify(payload)
+    }
+  );
+  const data = await response.json();
+  return { response, data };
+}
+
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
@@ -55,41 +81,52 @@ module.exports = async (req, res) => {
       return res.status(400).json({ error: "Message is empty." });
     }
 
-    const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey
-        },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemText }] },
-          contents,
-          generationConfig: {
-            thinkingConfig: {
-              thinkingLevel: "LOW",
-              includeThoughts: true
-            }
+    let lastStatus = 503;
+    let lastError = "Servers are temporarily busy. Please tap Retry in a few seconds.";
+
+    for (const model of MODELS) {
+      let { response, data } = await callModel(model, apiKey, {
+        systemInstruction: { parts: [{ text: systemText }] },
+        contents,
+        generationConfig: {
+          thinkingConfig: {
+            thinkingLevel: "LOW",
+            includeThoughts: true
           }
-        })
+        }
+      });
+
+      if (response.status === 400) {
+        ({ response, data } = await callModel(model, apiKey, {
+          systemInstruction: { parts: [{ text: systemText }] },
+          contents
+        }));
       }
-    );
 
-    const data = await response.json();
+      if (response.ok) {
+        const parts = data?.candidates?.[0]?.content?.parts || [];
+        const thought = parts.filter((p) => p.thought && p.text).map((p) => p.text).join("\n").trim();
+        const reply =
+          parts.filter((p) => !p.thought && p.text).map((p) => p.text).join("").trim() ||
+          "Sorry, I couldn't generate a response.";
+        return res.status(200).json({ reply, thought });
+      }
 
-    if (!response.ok) {
-      const msg = data?.error?.message || "Gemini API request failed.";
-      return res.status(response.status).json({ error: msg });
+      lastStatus = response.status;
+      lastError = data?.error?.message || lastError;
+
+      if (![404, 429, 500, 502, 503, 504].includes(response.status)) {
+        break;
+      }
+      await sleep(350);
     }
 
-    const parts = data?.candidates?.[0]?.content?.parts || [];
-    const thought = parts.filter((p) => p.thought && p.text).map((p) => p.text).join("\n").trim();
-    const reply =
-      parts.filter((p) => !p.thought && p.text).map((p) => p.text).join("").trim() ||
-      "Sorry, I couldn't generate a response.";
+    const friendly =
+      lastStatus === 503 || lastStatus === 429
+        ? "AI servers are busy right now. Please tap Retry in a few seconds."
+        : lastError;
 
-    return res.status(200).json({ reply, thought });
+    return res.status(lastStatus).json({ error: friendly });
   } catch (err) {
     return res.status(500).json({ error: err.message || "Server error" });
   }
