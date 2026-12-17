@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <link rel="apple-touch-icon" href="/icon.svg" />
   <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#18181b" />
+  <meta name="theme-color" content="#edf1f5" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="King AI" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -17,92 +17,177 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --font-serif: "Newsreader", Georgia, serif;
-      --font-mono: "JetBrains Mono", ui-monospace, monospace;
-      --bg: #edf1f5; --ink: #18181b; --ink-muted: #52525b; --surface: #ffffff;
-      --header-bg: rgba(255, 255, 255, 0.88); --border: rgba(24, 24, 27, 0.1);
-      --user-bg: #18181b; --user-ink: #fafafa; --shadow: 0 2px 14px rgba(0, 0, 0, 0.04);
+      --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --serif: "Newsreader", Georgia, serif;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+      --bg: #edf1f5; --surface: #ffffff; --ink: #111827; --muted: #64748b;
+      --line: rgba(15, 23, 42, 0.08); --dark: #18181b;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.03);
+      --shadow-lg: 0 4px 24px rgba(15, 23, 42, 0.08);
     }
     body {
-      font-family: var(--font-sans); color: var(--ink); background-color: var(--bg);
+      font-family: var(--sans); color: var(--ink); background: var(--bg);
       height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
       -webkit-font-smoothing: antialiased;
     }
-    .overlay { position: fixed; inset: 0; background: rgba(24, 24, 27, 0.25); z-index: 20; display: none; }
+    button { font-family: inherit; }
+    /* Sidebar */
+    .overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.25); backdrop-filter: blur(2px); z-index: 20; display: none; }
     .overlay.open { display: block; }
     aside {
-      position: fixed; top: 0; left: 0; bottom: 0; width: 276px; background: #ffffff;
-      border-right: 1px solid var(--border); z-index: 30; transform: translateX(-100%);
-      transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); display: flex; flex-direction: column; padding: 18px 14px;
+      position: fixed; top: 0; left: 0; bottom: 0; width: 280px; background: #ffffff;
+      border-right: 1px solid var(--line); z-index: 30; transform: translateX(-100%);
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); display: flex; flex-direction: column; padding: 16px;
     }
     aside.open { transform: translateX(0); }
-    .side-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .side-title { font-weight: 600; font-size: 0.82rem; color: var(--ink-muted); letter-spacing: 0.04em; text-transform: uppercase; }
-    .icon-btn { background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 10px; width: 36px; height: 36px; display: grid; place-items: center; cursor: pointer; }
-    .new-pill { background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 10px; padding: 7px 12px; font-family: var(--font-sans); font-size: 0.84rem; font-weight: 500; cursor: pointer; }
-    .side-new { width: 100%; background: var(--user-bg); color: var(--user-ink); border: none; padding: 11px 14px; border-radius: 10px; font-family: var(--font-sans); font-size: 0.9rem; font-weight: 500; margin-bottom: 14px; cursor: pointer; text-align: left; }
-    .chat-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
-    .chat-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 10px; border-radius: 8px; color: var(--ink-muted); cursor: pointer; font-size: 0.88rem; }
-    .chat-item.active { background: rgba(24, 24, 27, 0.06); color: var(--ink); font-weight: 600; }
+    .side-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .side-title { font-size: 0.76rem; font-weight: 600; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+    .ghost-icon {
+      background: transparent; color: var(--ink); border: none; border-radius: 10px;
+      width: 36px; height: 36px; display: grid; place-items: center; cursor: pointer;
+    }
+    .ghost-icon:hover, .ghost-icon:active { background: rgba(15, 23, 42, 0.06); }
+    .side-new {
+      width: 100%; background: var(--dark); color: #fff; border: none; padding: 11px 14px;
+      border-radius: 12px; font-size: 0.88rem; font-weight: 500; margin-bottom: 10px;
+      cursor: pointer; display: flex; align-items: center; gap: 8px;
+    }
+    .side-search {
+      width: 100%; padding: 9px 12px; border: 1px solid var(--line); background: #f8fafc;
+      border-radius: 10px; font-size: 0.84rem; margin-bottom: 10px; outline: none; color: var(--ink);
+    }
+    .chat-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+    .chat-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 10px;
+      border-radius: 9px; color: var(--muted); cursor: pointer; font-size: 0.86rem;
+    }
+    .chat-item.active { background: #f1f5f9; color: var(--ink); font-weight: 600; }
     .chat-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
-    .del-btn { background: none; border: none; color: var(--ink-muted); padding: 4px; cursor: pointer; display: grid; place-items: center; }
-    .download-btn { margin-top: 10px; width: 100%; background: #f4f4f5; color: var(--ink); border: 1px solid var(--border); padding: 10px; border-radius: 10px; font-family: var(--font-sans); font-weight: 500; font-size: 0.86rem; cursor: pointer; }
-    header { background: var(--header-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); padding: 10px 14px; }
-    .header-row { max-width: 820px; width: 100%; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .header-left { display: flex; align-items: center; gap: 10px; }
-    .brand { display: flex; align-items: center; gap: 8px; font-family: var(--font-serif); font-size: 1.35rem; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
-    .brand-logo { width: 28px; height: 28px; border-radius: 7px; object-fit: cover; }
-    #chat { flex: 1; overflow-y: auto; padding: 18px 14px; display: flex; flex-direction: column; gap: 16px; max-width: 820px; width: 100%; margin: 0 auto; }
-    .welcome { margin: auto 0; padding: 26px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); }
-    .welcome h1 { font-family: var(--font-serif); font-size: 2rem; font-weight: 500; letter-spacing: -0.02em; color: var(--ink); margin-bottom: 6px; }
-    .welcome p { color: var(--ink-muted); font-size: 0.94rem; margin-bottom: 20px; line-height: 1.5; }
-    .chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-    .chip { background: #fafafa; border: 1px solid var(--border); color: var(--ink); padding: 12px 13px; border-radius: 12px; font-family: var(--font-sans); font-size: 0.86rem; font-weight: 500; text-align: left; line-height: 1.4; cursor: pointer; }
-    .chip span { display: block; font-size: 0.78rem; color: var(--ink-muted); font-weight: 400; margin-top: 2px; }
-    .msg-wrap { display: flex; flex-direction: column; max-width: 88%; }
+    .del-btn { background: none; border: none; color: var(--muted); padding: 4px; cursor: pointer; display: grid; place-items: center; opacity: 0.7; }
+    .side-foot { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .side-btn {
+      width: 100%; background: #f8fafc; color: var(--ink); border: 1px solid var(--line);
+      padding: 9px 12px; border-radius: 10px; font-weight: 500; font-size: 0.83rem;
+      cursor: pointer; display: flex; align-items: center; gap: 8px;
+    }
+    /* Seamless Header */
+    header {
+      background: rgba(237, 241, 245, 0.85); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line); padding: 10px 14px;
+    }
+    .header-row { max-width: 780px; width: 100%; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
+    .header-left { display: flex; align-items: center; gap: 6px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-family: var(--serif); font-size: 1.32rem; font-weight: 600; letter-spacing: -0.02em; }
+    .brand-logo { width: 25px; height: 25px; object-fit: contain; }
+    .new-btn {
+      background: rgba(255, 255, 255, 0.75); color: var(--ink); border: 1px solid var(--line);
+      border-radius: 99px; padding: 6px 13px; font-size: 0.82rem; font-weight: 500;
+      cursor: pointer; display: flex; align-items: center; gap: 5px;
+    }
+    /* Main Chat */
+    #chat { flex: 1; overflow-y: auto; padding: 20px 14px; display: flex; flex-direction: column; gap: 18px; max-width: 780px; width: 100%; margin: 0 auto; }
+    .welcome { margin: auto 0; padding: 10px 4px; text-align: center; }
+    .welcome-mark { width: 48px; height: 48px; margin: 0 auto 14px; object-fit: contain; }
+    .welcome h1 { font-family: var(--serif); font-size: 2rem; font-weight: 500; letter-spacing: -0.025em; color: var(--ink); margin-bottom: 6px; }
+    .welcome p { color: var(--muted); font-size: 0.93rem; margin: 0 auto 24px; max-width: 440px; line-height: 1.5; }
+    .chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; max-width: 560px; margin: 0 auto; }
+    @media (max-width: 480px) { .chips { grid-template-columns: 1fr; } }
+    .chip {
+      background: var(--surface); border: 1px solid var(--line); color: var(--ink);
+      padding: 13px 15px; border-radius: 14px; font-size: 0.86rem; font-weight: 600;
+      text-align: left; cursor: pointer; box-shadow: var(--shadow-sm); transition: transform 0.12s ease;
+    }
+    .chip:active { transform: scale(0.985); }
+    .chip span { display: block; font-size: 0.77rem; color: var(--muted); font-weight: 400; margin-top: 3px; }
+    /* Bubbles */
+    .msg-wrap { display: flex; flex-direction: column; max-width: 90%; }
     .msg-wrap.user { align-self: flex-end; align-items: flex-end; }
-    .msg-wrap.bot { align-self: flex-start; align-items: flex-start; }
-    .msg { padding: 12px 16px; border-radius: 16px; line-height: 1.6; font-size: 0.95rem; word-wrap: break-word; box-shadow: var(--shadow); }
-    .msg-wrap.user .msg { background: var(--user-bg); color: var(--user-ink); border-bottom-right-radius: 4px; }
-    .msg-wrap.bot .msg { background: var(--surface); border: 1px solid var(--border); color: var(--ink); border-bottom-left-radius: 4px; }
-    .msg img.chat-img { display: block; max-width: 260px; max-height: 300px; border-radius: 10px; margin-bottom: 8px; object-fit: cover; }
-    .pdf-tag { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.16); padding: 5px 10px; border-radius: 8px; font-size: 0.82rem; margin-bottom: 6px; }
-    .pdf-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding: 10px 12px; background: #f4f6f9; border: 1px solid var(--border); border-radius: 10px; font-size: 0.85rem; }
-    .pdf-card button { background: var(--user-bg); color: #fff; border: none; padding: 6px 11px; border-radius: 8px; font-family: var(--font-sans); font-size: 0.8rem; font-weight: 500; cursor: pointer; }
-    .think-row { display: flex; align-items: center; gap: 10px; color: var(--ink-muted); font-size: 0.9rem; font-weight: 500; padding: 2px 0; }
-    .logo-spinner { position: relative; width: 32px; height: 32px; display: grid; place-items: center; flex-shrink: 0; }
+    .msg-wrap.bot { align-self: flex-start; align-items: flex-start; width: 100%; max-width: 94%; }
+    .msg { padding: 13px 17px; border-radius: 18px; line-height: 1.65; font-size: 0.95rem; word-wrap: break-word; }
+    .msg-wrap.user .msg {
+      background: var(--dark); color: #fafafa; border-bottom-right-radius: 4px;
+      box-shadow: var(--shadow-sm); padding: 10px 15px;
+    }
+    .msg-wrap.bot .msg {
+      background: var(--surface); border: 1px solid var(--line); color: var(--ink);
+      border-bottom-left-radius: 4px; box-shadow: var(--shadow-sm);
+    }
+    .msg img.chat-img { display: block; max-width: 260px; max-height: 300px; border-radius: 12px; margin-bottom: 8px; object-fit: cover; }
+    .file-tag { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.14); padding: 5px 10px; border-radius: 8px; font-size: 0.8rem; margin-bottom: 6px; }
+    .pdf-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px;
+      padding: 10px 12px; background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; font-size: 0.84rem; font-weight: 500;
+    }
+    .pdf-card button { background: var(--dark); color: #fff; border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 500; cursor: pointer; }
+    .sources { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .src-link { font-size: 0.74rem; font-weight: 500; color: #334155; background: #f1f5f9; padding: 4px 9px; border-radius: 99px; text-decoration: none; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* Loader & Thought */
+    .think-row { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 0.88rem; font-weight: 500; }
+    .logo-spinner { position: relative; width: 30px; height: 30px; display: grid; place-items: center; flex-shrink: 0; }
     .logo-spinner svg { position: absolute; inset: 0; width: 100%; height: 100%; }
     .logo-spinner .spin-ring { animation: spin 1s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .thought-box { margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
-    .thought-btn { display: inline-flex; align-items: center; gap: 7px; background: none; border: none; color: var(--ink-muted); font-family: var(--font-sans); font-size: 0.85rem; font-weight: 500; cursor: pointer; padding: 2px 0; }
-    .thought-btn img { width: 18px; height: 18px; border-radius: 4px; object-fit: cover; }
+    .thought-box { margin-bottom: 10px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+    .thought-btn { display: inline-flex; align-items: center; gap: 7px; background: none; border: none; color: var(--muted); font-size: 0.82rem; font-weight: 500; cursor: pointer; padding: 2px 0; }
+    .thought-btn img { width: 16px; height: 16px; object-fit: contain; }
     .thought-btn svg { transition: transform 0.2s ease; }
     .thought-btn.open svg { transform: rotate(180deg); }
-    .thought-content { display: none; margin-top: 8px; padding: 10px 12px; background: #f4f6f9; border-radius: 10px; font-size: 0.85rem; line-height: 1.55; color: var(--ink-muted); }
+    .thought-content { display: none; margin-top: 8px; padding: 10px 12px; background: #f8fafc; border-radius: 10px; font-size: 0.83rem; line-height: 1.55; color: var(--muted); }
     .thought-content.open { display: block; }
-    .msg h3, .msg h4 { font-family: var(--font-serif); font-weight: 600; margin: 10px 0 4px; color: var(--ink); }
-    .msg pre { background: #18181b; color: #f4f4f5; padding: 12px; border-radius: 10px; overflow-x: auto; margin: 10px 0; font-family: var(--font-mono); font-size: 0.83rem; line-height: 1.5; }
-    .msg code { background: rgba(24, 24, 27, 0.06); padding: 2px 5px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.86em; }
+    /* Typography & Tables */
+    .msg h3, .msg h4 { font-family: var(--serif); font-weight: 600; margin: 10px 0 4px; color: var(--ink); }
+    .msg pre { background: #18181b; color: #f4f4f5; padding: 12px; border-radius: 12px; overflow-x: auto; margin: 8px 0 4px; font-family: var(--mono); font-size: 0.82rem; line-height: 1.5; }
+    .msg code { background: rgba(15, 23, 42, 0.06); padding: 2px 5px; border-radius: 5px; font-family: var(--mono); font-size: 0.85em; }
     .msg pre code { background: none; padding: 0; }
-    .msg-actions { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
-    .act-btn { background: var(--surface); border: 1px solid var(--border); color: var(--ink-muted); font-family: var(--font-sans); font-size: 0.76rem; font-weight: 500; padding: 4px 9px; border-radius: 8px; cursor: pointer; }
+    .tbl-wrap { overflow-x: auto; margin: 10px 0; border: 1px solid var(--line); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { background: #f8fafc; font-weight: 600; color: var(--ink); }
+    tr:last-child td { border-bottom: none; }
+    .run-btn { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; padding: 5px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 600; cursor: pointer; margin-bottom: 8px; }
+    /* Sleek Ghost Actions */
+    .msg-actions { display: flex; align-items: center; gap: 2px; margin-top: 5px; padding: 0 2px; }
+    .act-btn {
+      background: transparent; border: none; color: var(--muted); font-size: 0.74rem; font-weight: 500;
+      padding: 5px 7px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .act-btn:active { background: rgba(15, 23, 42, 0.06); color: var(--ink); }
+    .refine-row { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
+    .refine-btn {
+      background: rgba(255, 255, 255, 0.7); border: 1px solid var(--line); color: var(--muted);
+      font-size: 0.73rem; font-weight: 500; padding: 4px 10px; border-radius: 99px; cursor: pointer;
+    }
     .edit-box { display: flex; flex-direction: column; gap: 8px; min-width: 220px; }
-    .edit-box textarea { width: 100%; min-height: 64px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.35); padding: 8px; font-family: var(--font-sans); font-size: 0.92rem; outline: none; }
+    .edit-box textarea { width: 100%; min-height: 64px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.3); padding: 8px; font-family: inherit; font-size: 0.92rem; outline: none; }
     .edit-btns { display: flex; gap: 6px; justify-content: flex-end; }
-    .edit-btns button { border: none; padding: 6px 11px; border-radius: 7px; font-family: var(--font-sans); font-size: 0.8rem; cursor: pointer; font-weight: 500; }
-    .input-wrap { padding: 8px 14px 16px; max-width: 820px; width: 100%; margin: 0 auto; }
-    .file-preview { display: none; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--border); padding: 6px 10px; border-radius: 12px; margin-bottom: 8px; width: fit-content; box-shadow: var(--shadow); }
+    .edit-btns button { border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; font-weight: 500; }
+    /* Floating Composer */
+    .input-wrap { padding: 6px 14px 16px; max-width: 780px; width: 100%; margin: 0 auto; }
+    .file-preview {
+      display: none; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line);
+      padding: 6px 10px; border-radius: 14px; margin-bottom: 8px; width: fit-content; box-shadow: var(--shadow-sm);
+    }
     .file-preview.show { display: flex; }
-    .file-preview img { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; }
-    form { display: flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--border); padding: 7px 8px 7px 10px; border-radius: 16px; box-shadow: var(--shadow); }
-    input[type="text"] { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: var(--ink); font-family: var(--font-sans); font-size: 0.98rem; }
-    input[type="text"]::placeholder { color: #71717a; }
-    .tool-btn { background: #f4f4f5; color: var(--ink); border: 1px solid var(--border); width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
-    .tool-btn.listening { background: #dc2626; color: #fff; border-color: #dc2626; }
-    .send-btn { background: var(--user-bg); color: var(--user-ink); border: none; padding: 0 16px; height: 36px; border-radius: 10px; font-family: var(--font-sans); font-size: 0.88rem; font-weight: 600; cursor: pointer; flex-shrink: 0; }
-    .send-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .file-preview img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; }
+    form {
+      display: flex; align-items: center; gap: 4px; background: var(--surface);
+      border: 1px solid var(--line); padding: 6px 7px; border-radius: 24px; box-shadow: var(--shadow-lg);
+    }
+    input[type="text"] { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: var(--ink); font-family: inherit; font-size: 0.96rem; padding: 0 6px; }
+    input[type="text"]::placeholder { color: #94a3b8; }
+    .tool-btn { background: transparent; color: var(--muted); border: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+    .tool-btn:active { background: #f1f5f9; color: var(--ink); }
+    .tool-btn.listening { background: #dc2626; color: #fff; }
+    .send-btn { background: var(--dark); color: #fff; border: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+    .send-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    /* Modals */
+    .modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(3px); z-index: 40; display: none; align-items: center; justify-content: center; padding: 14px; }
+    .modal-bg.open { display: flex; }
+    .modal { background: #fff; width: 100%; max-width: 540px; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px; max-height: 85vh; box-shadow: var(--shadow-lg); }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 0.98rem; }
+    .modal textarea { width: 100%; height: 110px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; font-family: inherit; font-size: 0.9rem; outline: none; }
+    .modal-save { background: var(--dark); color: #fff; border: none; padding: 11px; border-radius: 12px; font-weight: 600; font-size: 0.88rem; cursor: pointer; }
+    .modal iframe { width: 100%; height: 360px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
   </style>
 </head>
 <body>
@@ -110,28 +195,41 @@
 
   <aside id="sidebar">
     <div class="side-top">
-      <span class="side-title">History</span>
-      <button class="icon-btn" onclick="toggleSidebar(false)" aria-label="Close">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
-      </button>
+      <span class="side-title">Conversations</span>
+      <button class="ghost-icon" onclick="toggleSidebar(false)" aria-label="Close"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
     </div>
-    <button class="side-new" onclick="createNewChat()">+ New conversation</button>
+    <button class="side-new" onclick="createNewChat()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>New conversation</button>
+    <input type="text" id="sideSearch" class="side-search" placeholder="Search history..." oninput="renderSidebar()" />
     <div class="chat-list" id="chatList"></div>
-    <button class="download-btn" onclick="downloadChat()">Save conversation (.txt)</button>
+    <div class="side-foot">
+      <button class="side-btn" onclick="openMemory()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>Personal Memory</button>
+      <button class="side-btn" onclick="downloadChat()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export Chat (.txt)</button>
+    </div>
   </aside>
+
+  <div class="modal-bg" id="memoryModal">
+    <div class="modal">
+      <div class="modal-head"><span>Personal Memory</span><button class="ghost-icon" onclick="closeModal('memoryModal')">✕</button></div>
+      <p style="font-size:0.83rem;color:var(--muted)">Tell King AI how you prefer answers (for example: "My name is Kamal. Keep replies short and clear.").</p>
+      <textarea id="memoryInput" placeholder="Write your preferences..."></textarea>
+      <button class="modal-save" onclick="saveMemory()">Save Preferences</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="previewModal">
+    <div class="modal">
+      <div class="modal-head"><span>Live Preview</span><button class="ghost-icon" onclick="closeModal('previewModal')">✕</button></div>
+      <iframe id="previewFrame" sandbox="allow-scripts"></iframe>
+    </div>
+  </div>
 
   <header>
     <div class="header-row">
       <div class="header-left">
-        <button class="icon-btn" onclick="toggleSidebar(true)" aria-label="Menu">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-        </button>
-        <div class="brand">
-          <img src="/icon.svg" alt="" class="brand-logo" onerror="this.style.display='none'" />
-          <span>King AI</span>
-        </div>
+        <button class="ghost-icon" onclick="toggleSidebar(true)" aria-label="Menu"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div class="brand"><img src="/icon.svg" alt="" class="brand-logo" onerror="this.style.display='none'" /><span>King AI</span></div>
       </div>
-      <button class="new-pill" onclick="createNewChat()">+ New</button>
+      <button class="new-btn" onclick="createNewChat()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>New</button>
     </div>
   </header>
 
@@ -140,49 +238,41 @@
   <div class="input-wrap">
     <div class="file-preview" id="filePreview">
       <img id="previewThumb" src="" alt="" style="display:none" />
-      <span id="previewLabel" style="font-size:0.82rem;color:var(--ink-muted)">Attached</span>
+      <span id="previewLabel" style="font-size:0.8rem;color:var(--muted)">Attached</span>
       <button type="button" class="del-btn" onclick="clearPendingFile()">✕</button>
     </div>
     <form id="chatForm">
-      <input type="file" id="fileInput" accept="image/*,application/pdf" hidden />
-      <button type="button" class="tool-btn" onclick="document.getElementById('fileInput').click()" title="Upload photo or PDF" aria-label="Upload photo or PDF">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-      </button>
-      <input id="promptInput" type="text" placeholder="Ask, generate image/PDF, or edit a photo..." autocomplete="off" />
-      <button type="button" id="micBtn" class="tool-btn" style="display:none" title="Voice input" aria-label="Voice input">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-      </button>
-      <button id="sendBtn" class="send-btn" type="submit">Send</button>
+      <input type="file" id="fileInput" accept="image/*,application/pdf,audio/*,.txt,.csv,.js,.py,.html,.json,.md" hidden />
+      <button type="button" class="tool-btn" onclick="document.getElementById('fileInput').click()" aria-label="Attach file"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
+      <input id="promptInput" type="text" placeholder="Message King AI..." autocomplete="off" />
+      <button type="button" id="micBtn" class="tool-btn" style="display:none" aria-label="Voice input"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
+      <button id="sendBtn" class="send-btn" type="submit" aria-label="Send"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
     </form>
   </div>
 
   <script>
-    const STORAGE_KEY = "king_ai_v3";
-    const chatEl = document.getElementById("chat");
-    const chatListEl = document.getElementById("chatList");
-    const formEl = document.getElementById("chatForm");
-    const inputEl = document.getElementById("promptInput");
-    const sendBtn = document.getElementById("sendBtn");
-    const fileInput = document.getElementById("fileInput");
-    const filePreview = document.getElementById("filePreview");
-    const previewThumb = document.getElementById("previewThumb");
-    const previewLabel = document.getElementById("previewLabel");
-    const micBtn = document.getElementById("micBtn");
+    const STORAGE_KEY = "king_ai_v3", MEM_KEY = "king_ai_memory";
+    const ICONS = {
+      copy: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+      speak: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>',
+      pdf: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+      share: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>',
+      retry: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>',
+      edit: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+      dl: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
+    };
+    const chatEl = document.getElementById("chat"), chatListEl = document.getElementById("chatList");
+    const formEl = document.getElementById("chatForm"), inputEl = document.getElementById("promptInput"), sendBtn = document.getElementById("sendBtn");
+    const fileInput = document.getElementById("fileInput"), filePreview = document.getElementById("filePreview");
+    const previewThumb = document.getElementById("previewThumb"), previewLabel = document.getElementById("previewLabel"), micBtn = document.getElementById("micBtn");
 
-    let state = loadState();
-    let pendingFile = null;
-    let isSending = false;
-    let activeSpeakBtn = null;
+    let state = loadState(), pendingFile = null, isSending = false, activeSpeakBtn = null;
+    window._previews = [];
 
     function loadState() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        if (saved && Array.isArray(saved.chats) && saved.chats.length > 0) return saved;
-      } catch {}
-      const id = Date.now().toString();
-      return { activeId: id, chats: [{ id, title: "New conversation", messages: [] }] };
+      try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY)); if (s?.chats?.length) return s; } catch {}
+      const id = Date.now().toString(); return { activeId: id, chats: [{ id, title: "New conversation", messages: [] }] };
     }
-
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {
         const cleaned = JSON.parse(JSON.stringify(state));
@@ -190,146 +280,135 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned)); } catch {}
       }
     }
-
     function getActiveChat() { return state.chats.find((c) => c.id === state.activeId) || state.chats[0]; }
-    function toggleSidebar(open) {
-      document.getElementById("sidebar").classList.toggle("open", open);
-      document.getElementById("overlay").classList.toggle("open", open);
-    }
-    function createNewChat() {
-      const id = Date.now().toString();
-      state.chats.unshift({ id, title: "New conversation", messages: [] });
-      state.activeId = id; saveState(); renderAll(); toggleSidebar(false);
-    }
+    function toggleSidebar(open) { document.getElementById("sidebar").classList.toggle("open", open); document.getElementById("overlay").classList.toggle("open", open); }
+    function createNewChat() { const id = Date.now().toString(); state.chats.unshift({ id, title: "New conversation", messages: [] }); state.activeId = id; saveState(); renderAll(); toggleSidebar(false); }
     function selectChat(id) { state.activeId = id; saveState(); renderAll(); toggleSidebar(false); }
     function deleteChat(e, id) {
-      e.stopPropagation();
-      state.chats = state.chats.filter((c) => c.id !== id);
-      if (state.chats.length === 0) state.chats.push({ id: Date.now().toString(), title: "New conversation", messages: [] });
+      e.stopPropagation(); state.chats = state.chats.filter((c) => c.id !== id);
+      if (!state.chats.length) state.chats.push({ id: Date.now().toString(), title: "New conversation", messages: [] });
       if (state.activeId === id) state.activeId = state.chats[0].id;
       saveState(); renderAll();
     }
+    function openMemory() { toggleSidebar(false); document.getElementById("memoryInput").value = localStorage.getItem(MEM_KEY) || ""; document.getElementById("memoryModal").classList.add("open"); }
+    function saveMemory() { localStorage.setItem(MEM_KEY, document.getElementById("memoryInput").value.trim()); closeModal("memoryModal"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); if (id === "previewModal") document.getElementById("previewFrame").srcdoc = ""; }
+    function openPreview(i) { document.getElementById("previewFrame").srcdoc = window._previews[i] || ""; document.getElementById("previewModal").classList.add("open"); }
 
     function downloadChat() {
-      const chat = getActiveChat();
-      if (!chat.messages.length) return alert("No messages in this conversation yet.");
+      const chat = getActiveChat(); if (!chat.messages.length) return alert("No messages yet.");
       const txt = chat.messages.map((m) => `[${m.role === "user" ? "You" : "King AI"}]\n${m.text || "(Media)"}\n`).join("\n---\n\n");
-      const blob = new Blob([txt], { type: "text/plain" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob); a.download = "king-ai-chat.txt"; a.click(); URL.revokeObjectURL(a.href);
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: "text/plain" })); a.download = "king-ai-chat.txt"; a.click();
     }
-
     function exportPdf(title, content) {
-      if (!window.jspdf || !window.jspdf.jsPDF) return alert("PDF library is still loading. Try again in 2 seconds.");
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ unit: "pt", format: "a4" });
-      const margin = 48;
-      const maxWidth = 595 - margin * 2;
-      let y = 56;
-
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(16);
-      doc.text(title || "King AI Document", margin, y);
-      y += 26;
-
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(11);
-      const clean = content.replace(/[*`#]/g, "").replace(/\r/g, "");
-      const lines = doc.splitTextToSize(clean, maxWidth);
-      for (const line of lines) {
+      if (!window.jspdf?.jsPDF) return alert("PDF library loading...");
+      const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "pt", format: "a4" });
+      let y = 56; doc.setFont("helvetica", "bold"); doc.setFontSize(16); doc.text(title || "King AI Document", 48, y); y += 26;
+      doc.setFont("helvetica", "normal"); doc.setFontSize(11);
+      for (const line of doc.splitTextToSize(content.replace(/[*`#]/g, "").replace(/\r/g, ""), 499)) {
         if (y > 790) { doc.addPage(); y = 54; }
-        doc.text(line, margin, y);
-        y += 16;
+        doc.text(line, 48, y); y += 16;
       }
       doc.save("king-ai-document.pdf");
     }
-
-    function downloadBase64Img(imgObj, name) {
-      const a = document.createElement("a");
-      a.href = `data:${imgObj.mimeType};base64,${imgObj.data}`;
-      a.download = name || "king-ai-image.jpg";
-      a.click();
+    async function shareReply(text, imgObj) {
+      if (navigator.share) {
+        try {
+          if (imgObj?.data) {
+            const blob = await (await fetch(`data:${imgObj.mimeType};base64,${imgObj.data}`)).blob();
+            const file = new File([blob], "king-ai.jpg", { type: imgObj.mimeType });
+            if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: "King AI" }); return; }
+          }
+          await navigator.share({ title: "King AI", text: text || "Shared from King AI" }); return;
+        } catch {}
+      }
+      window.open(`https://wa.me/?text=${encodeURIComponent(text || "Check out King AI!")}`, "_blank");
     }
+    function downloadBase64Img(imgObj, name) { const a = document.createElement("a"); a.href = `data:${imgObj.mimeType};base64,${imgObj.data}`; a.download = name; a.click(); }
 
     fileInput.addEventListener("change", (e) => {
       const file = e.target.files[0]; if (!file) return;
-      if (file.type === "application/pdf") {
-        if (file.size > 3 * 1024 * 1024) { alert("Please choose a PDF smaller than 3 MB."); fileInput.value = ""; return; }
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          pendingFile = { mimeType: "application/pdf", data: ev.target.result.split(",")[1], name: file.name };
-          previewThumb.style.display = "none";
-          previewLabel.textContent = "PDF: " + file.name;
-          filePreview.classList.add("show");
+      if (file.type === "application/pdf" || file.type.startsWith("audio/")) {
+        if (file.size > 3 * 1024 * 1024) { alert("Please pick a file under 3 MB."); fileInput.value = ""; return; }
+        const r = new FileReader();
+        r.onload = (ev) => {
+          pendingFile = { mimeType: file.type || "audio/mpeg", data: ev.target.result.split(",")[1], name: file.name };
+          previewThumb.style.display = "none"; previewLabel.textContent = file.name; filePreview.classList.add("show");
         };
-        reader.readAsDataURL(file);
-        fileInput.value = "";
-        return;
+        r.readAsDataURL(file); fileInput.value = ""; return;
       }
-      const reader = new FileReader();
-      reader.onload = (ev) => {
+      if (!file.type.startsWith("image/")) {
+        if (file.size > 200 * 1024) { alert("Text file too large (max 200 KB)."); fileInput.value = ""; return; }
+        const r = new FileReader();
+        r.onload = (ev) => { pendingFile = { textFile: ev.target.result, name: file.name }; previewThumb.style.display = "none"; previewLabel.textContent = file.name; filePreview.classList.add("show"); };
+        r.readAsText(file); fileInput.value = ""; return;
+      }
+      const r = new FileReader();
+      r.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
           const max = 768; let w = img.width, h = img.height;
           if (w > max || h > max) { if (w > h) { h = Math.round((h * max) / w); w = max; } else { w = Math.round((w * max) / h); h = max; } }
           const snap = (v) => Math.max(512, Math.min(1024, Math.round(v / 64) * 64));
-          const canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h;
-          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
-          pendingFile = { mimeType: "image/jpeg", data: dataUrl.split(",")[1], w: snap(w), h: snap(h) };
-          previewThumb.src = dataUrl; previewThumb.style.display = "block";
-          previewLabel.textContent = "Image attached";
-          filePreview.classList.add("show");
+          const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h);
+          const url = c.toDataURL("image/jpeg", 0.78);
+          pendingFile = { mimeType: "image/jpeg", data: url.split(",")[1], w: snap(w), h: snap(h) };
+          previewThumb.src = url; previewThumb.style.display = "block"; previewLabel.textContent = "Image attached"; filePreview.classList.add("show");
         };
         img.src = ev.target.result;
       };
-      reader.readAsDataURL(file); fileInput.value = "";
+      r.readAsDataURL(file); fileInput.value = "";
     });
 
     function clearPendingFile() { pendingFile = null; filePreview.classList.remove("show"); previewThumb.src = ""; previewThumb.style.display = "none"; }
-    function escapeHtml(str) { return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+    function escapeHtml(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
     function formatText(text) {
-      const codeBlocks = [];
-      let safe = escapeHtml(text).replace(/```(?:\w*\n)?([\s\S]*?)```/g, (_, code) => {
-        codeBlocks.push(`<pre><code>${code.trim()}</code></pre>`);
-        return `__CODE_BLOCK_${codeBlocks.length - 1}__`;
+      const blocks = [];
+      let safe = escapeHtml(text).replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+        const raw = code.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").trim();
+        let extra = "";
+        if (lang === "html" || /<(html|body|div|button|style|script|h1)\b/i.test(raw)) {
+          const idx = window._previews.push(raw) - 1;
+          extra = `<button class="run-btn" onclick="openPreview(${idx})">Run Preview</button>`;
+        }
+        blocks.push(`<pre><code>${code.trim()}</code></pre>${extra}`);
+        return `__BLOCK_${blocks.length - 1}__`;
+      });
+      safe = safe.replace(/((?:^|\n)\|.+\|(?:\n\|.+\|)+)/g, (tbl) => {
+        const rows = tbl.trim().split("\n").filter((r) => !r.trim().slice(1, -1).split("|").every((c) => /^[\s:-]+$/.test(c)));
+        if (!rows.length) return tbl;
+        const html = rows.map((r, ri) => `<tr>${r.trim().slice(1, -1).split("|").map((c) => `<${ri ? "td" : "th"}>${c.trim()}</${ri ? "td" : "th"}>`).join("")}</tr>`).join("");
+        blocks.push(`<div class="tbl-wrap"><table>${html}</table></div>`);
+        return `\n__BLOCK_${blocks.length - 1}__`;
       });
       safe = safe.replace(/`([^`]+)`/g, "<code>$1</code>").replace(/^### (.+)$/gm, "<h4>$1</h4>")
         .replace(/^## (.+)$/gm, "<h3>$1</h3>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
         .replace(/(^|\n)[*-] (.+)/g, "$1• $2").replace(/\n/g, "<br>");
-      codeBlocks.forEach((b, i) => { safe = safe.replace(`__CODE_BLOCK_${i}__`, b); });
+      blocks.forEach((b, i) => { safe = safe.replace(`__BLOCK_${i}__`, b); });
       return safe;
     }
 
-    function detectSpeechLang(text) {
-      if (/[\u0900-\u097F]/.test(text)) return "hi-IN";
-      if (/[\u0B80-\u0BFF]/.test(text)) return "ta-IN";
-      if (/[\u0C00-\u0C7F]/.test(text)) return "te-IN";
-      if (/[\u0980-\u09FF]/.test(text)) return "bn-IN";
-      if (/[\u0A80-\u0AFF]/.test(text)) return "gu-IN";
-      return navigator.language || "en-IN";
+    function detectSpeechLang(t) {
+      if (/[\u0900-\u097F]/.test(t)) return "hi-IN"; if (/[\u0B80-\u0BFF]/.test(t)) return "ta-IN";
+      if (/[\u0C00-\u0C7F]/.test(t)) return "te-IN"; if (/[\u0980-\u09FF]/.test(t)) return "bn-IN";
+      if (/[\u0A80-\u0AFF]/.test(t)) return "gu-IN"; return navigator.language || "en-IN";
     }
-
     function speakText(text, btn) {
-      if (!("speechSynthesis" in window)) return alert("Speech is not supported on this browser.");
-      if (activeSpeakBtn === btn && window.speechSynthesis.speaking) {
-        window.speechSynthesis.cancel(); btn.textContent = "Speak"; activeSpeakBtn = null; return;
-      }
-      window.speechSynthesis.cancel();
-      if (activeSpeakBtn) activeSpeakBtn.textContent = "Speak";
+      if (!("speechSynthesis" in window)) return alert("Speech not supported.");
+      if (activeSpeakBtn === btn && window.speechSynthesis.speaking) { window.speechSynthesis.cancel(); btn.innerHTML = ICONS.speak; activeSpeakBtn = null; return; }
+      window.speechSynthesis.cancel(); if (activeSpeakBtn) activeSpeakBtn.innerHTML = ICONS.speak;
       const clean = text.replace(/```[\s\S]*?```/g, "code block").replace(/[*`#]/g, "");
-      const utter = new SpeechSynthesisUtterance(clean);
-      utter.lang = detectSpeechLang(clean);
-      utter.onend = () => { btn.textContent = "Speak"; activeSpeakBtn = null; };
-      activeSpeakBtn = btn; btn.textContent = "Stop"; window.speechSynthesis.speak(utter);
+      const u = new SpeechSynthesisUtterance(clean); u.lang = detectSpeechLang(clean);
+      u.onend = () => { btn.innerHTML = ICONS.speak; activeSpeakBtn = null; };
+      activeSpeakBtn = btn; btn.innerHTML = ICONS.speak + " Stop"; window.speechSynthesis.speak(u);
     }
 
     function renderSidebar() {
+      const q = (document.getElementById("sideSearch")?.value || "").toLowerCase();
       chatListEl.innerHTML = "";
-      state.chats.forEach((c) => {
-        const div = document.createElement("div");
-        div.className = "chat-item" + (c.id === state.activeId ? " active" : "");
+      state.chats.filter((c) => !q || (c.title || "").toLowerCase().includes(q)).forEach((c) => {
+        const div = document.createElement("div"); div.className = "chat-item" + (c.id === state.activeId ? " active" : "");
         div.onclick = () => selectChat(c.id);
         const title = document.createElement("span"); title.textContent = c.title || "New conversation";
         const del = document.createElement("button"); del.className = "del-btn";
@@ -340,159 +419,145 @@
     }
 
     function renderChat() {
-      const chat = getActiveChat();
-      chatEl.innerHTML = "";
-      if (chat.messages.length === 0) {
+      const chat = getActiveChat(); chatEl.innerHTML = ""; window._previews = [];
+      if (!chat.messages.length) {
         chatEl.innerHTML = `
           <div class="welcome">
-            <h1>How can I help today?</h1>
-            <p>Chat in any language, generate images, make PDFs, or upload a photo to edit it.</p>
+            <img src="/icon.svg" alt="" class="welcome-mark" onerror="this.style.display='none'" />
+            <h1>What can I help you with?</h1>
+            <p>Ask in any language, generate or edit images, export PDFs, or test live HTML code.</p>
             <div class="chips">
-              <button class="chip" onclick="quickAsk('Generate an image of a golden sunset over misty mountains')">Generate image<span>Create art from text</span></button>
-              <button class="chip" onclick="quickAsk('Make a PDF of 5 healthy daily habits')">Create a PDF<span>Download formatted PDF</span></button>
-              <button class="chip" onclick="quickAsk('Explain time and work formulas simply')">Study help<span>Clear step-by-step guide</span></button>
-              <button class="chip" onclick="quickAsk('Write a clean HTML and CSS card')">Help with code<span>Clean, readable examples</span></button>
+              <button class="chip" onclick="quickAsk('Generate an image of a golden sunset over misty mountains')">Generate image<span>Create artwork from text</span></button>
+              <button class="chip" onclick="quickAsk('Build a working mini calculator in a single HTML code block')">Interactive code<span>Run live inside King AI</span></button>
+              <button class="chip" onclick="quickAsk('Make a PDF of 5 healthy daily habits')">Create a PDF<span>Download formatted document</span></button>
+              <button class="chip" onclick="quickAsk('Compare Python and JavaScript in a clean table')">Compare topics<span>Clear structured answers</span></button>
             </div>
           </div>`;
         return;
       }
 
       chat.messages.forEach((m, idx) => {
-        const wrap = document.createElement("div");
-        wrap.className = `msg-wrap ${m.role === "model" ? "bot" : "user"}`;
+        const wrap = document.createElement("div"); wrap.className = `msg-wrap ${m.role === "model" ? "bot" : "user"}`;
         const bubble = document.createElement("div"); bubble.className = "msg";
 
-        if (m.image && m.image.mimeType === "application/pdf") {
-          const tag = document.createElement("div"); tag.className = "pdf-tag";
-          tag.textContent = "PDF: " + (m.fileName || "document.pdf");
-          bubble.appendChild(tag);
-        } else if (m.image && m.image.data) {
-          const img = document.createElement("img"); img.className = "chat-img";
-          img.src = `data:${m.image.mimeType};base64,${m.image.data}`; bubble.appendChild(img);
+        if (m.fileName && (!m.image || m.image.mimeType !== "image/jpeg")) {
+          const tag = document.createElement("div"); tag.className = "file-tag"; tag.textContent = m.fileName; bubble.appendChild(tag);
+        } else if (m.image?.data) {
+          const img = document.createElement("img"); img.className = "chat-img"; img.src = `data:${m.image.mimeType};base64,${m.image.data}`; bubble.appendChild(img);
         }
 
         if (m.role === "model" && m.thought) {
           const tBox = document.createElement("div"); tBox.className = "thought-box";
           const tBtn = document.createElement("button"); tBtn.className = "thought-btn";
-          tBtn.innerHTML = `<img src="/icon.svg" alt="" onerror="this.style.display='none'" /><span>Thought</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>`;
+          tBtn.innerHTML = `<img src="/icon.svg" alt="" onerror="this.style.display='none'"/><span>Thought</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>`;
           const tContent = document.createElement("div"); tContent.className = "thought-content"; tContent.innerHTML = formatText(m.thought);
           tBtn.onclick = () => { tBtn.classList.toggle("open"); tContent.classList.toggle("open"); };
           tBox.append(tBtn, tContent); bubble.appendChild(tBox);
         }
 
-        if (m.replyImage && m.replyImage.data) {
-          const rImg = document.createElement("img"); rImg.className = "chat-img";
-          rImg.src = `data:${m.replyImage.mimeType};base64,${m.replyImage.data}`;
-          bubble.appendChild(rImg);
+        if (m.replyImage?.data) {
+          const rImg = document.createElement("img"); rImg.className = "chat-img"; rImg.src = `data:${m.replyImage.mimeType};base64,${m.replyImage.data}`; bubble.appendChild(rImg);
         }
 
-        if (m.text) {
-          const textNode = document.createElement("div");
-          textNode.innerHTML = m.role === "model" ? formatText(m.text) : escapeHtml(m.text);
-          bubble.appendChild(textNode);
+        const textNode = document.createElement("div");
+        if (m.text) textNode.innerHTML = m.role === "model" ? formatText(m.displayText ?? m.text) : escapeHtml(m.text);
+        bubble.appendChild(textNode);
+
+        if (m.sources?.length) {
+          const srcDiv = document.createElement("div"); srcDiv.className = "sources";
+          m.sources.forEach((s) => {
+            const a = document.createElement("a"); a.className = "src-link"; a.href = s.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = s.title; srcDiv.appendChild(a);
+          });
+          bubble.appendChild(srcDiv);
         }
 
         if (m.isPdf) {
-          const card = document.createElement("div"); card.className = "pdf-card";
-          card.innerHTML = `<span>PDF Ready</span>`;
-          const dl = document.createElement("button"); dl.textContent = "Download PDF";
-          dl.onclick = () => exportPdf(chat.title, m.text);
+          const card = document.createElement("div"); card.className = "pdf-card"; card.innerHTML = "<span>Document Ready</span>";
+          const dl = document.createElement("button"); dl.textContent = "Download PDF"; dl.onclick = () => exportPdf(chat.title, m.text);
           card.appendChild(dl); bubble.appendChild(card);
         }
 
         wrap.appendChild(bubble);
-
         const actions = document.createElement("div"); actions.className = "msg-actions";
+
         if (m.role === "model") {
-          if (m.replyImage && m.replyImage.data) {
-            const dlImg = document.createElement("button"); dlImg.className = "act-btn"; dlImg.textContent = "Download";
-            dlImg.onclick = () => downloadBase64Img(m.replyImage, "king-ai-image.jpg");
-            actions.appendChild(dlImg);
+          if (m.replyImage?.data) {
+            const dl = document.createElement("button"); dl.className = "act-btn"; dl.innerHTML = ICONS.dl + " Save"; dl.onclick = () => downloadBase64Img(m.replyImage, "king-ai-image.jpg"); actions.appendChild(dl);
           }
           if (m.text) {
-            const copyBtn = document.createElement("button"); copyBtn.className = "act-btn"; copyBtn.textContent = "Copy";
-            copyBtn.onclick = async () => { await navigator.clipboard.writeText(m.text); copyBtn.textContent = "Copied"; setTimeout(() => (copyBtn.textContent = "Copy"), 1400); };
-            const speakBtn = document.createElement("button"); speakBtn.className = "act-btn"; speakBtn.textContent = "Speak";
-            speakBtn.onclick = () => speakText(m.text, speakBtn);
-            const pdfBtn = document.createElement("button"); pdfBtn.className = "act-btn"; pdfBtn.textContent = "PDF";
-            pdfBtn.onclick = () => exportPdf(chat.title, m.text);
-            actions.append(copyBtn, speakBtn, pdfBtn);
+            const cp = document.createElement("button"); cp.className = "act-btn"; cp.innerHTML = ICONS.copy; cp.title = "Copy";
+            cp.onclick = async () => { await navigator.clipboard.writeText(m.text); cp.innerHTML = ICONS.copy + " Copied"; setTimeout(() => (cp.innerHTML = ICONS.copy), 1400); };
+            const sp = document.createElement("button"); sp.className = "act-btn"; sp.innerHTML = ICONS.speak; sp.title = "Speak"; sp.onclick = () => speakText(m.text, sp);
+            const pd = document.createElement("button"); pd.className = "act-btn"; pd.innerHTML = ICONS.pdf + " PDF"; pd.onclick = () => exportPdf(chat.title, m.text);
+            const sh = document.createElement("button"); sh.className = "act-btn"; sh.innerHTML = ICONS.share; sh.title = "Share"; sh.onclick = () => shareReply(m.text, m.replyImage);
+            actions.append(cp, sp, pd, sh);
           }
-          const retryBtn = document.createElement("button"); retryBtn.className = "act-btn"; retryBtn.textContent = "Retry";
-          retryBtn.onclick = () => retryAt(idx);
-          actions.appendChild(retryBtn);
+          const rt = document.createElement("button"); rt.className = "act-btn"; rt.innerHTML = ICONS.retry; rt.title = "Retry"; rt.onclick = () => retryAt(idx); actions.appendChild(rt);
+          wrap.appendChild(actions);
+
+          if (idx === chat.messages.length - 1 && m.text && !m.replyImage && !isSending) {
+            const ref = document.createElement("div"); ref.className = "refine-row";
+            [["Shorter", "Make your previous answer shorter and more concise."], ["Simpler", "Explain your previous answer in simpler words."], ["More detail", "Give more details and examples on your previous answer."]].forEach(([lbl, p]) => {
+              const b = document.createElement("button"); b.className = "refine-btn"; b.textContent = lbl; b.onclick = () => quickAsk(p); ref.appendChild(b);
+            });
+            wrap.appendChild(ref);
+          }
         } else {
-          const editBtn = document.createElement("button"); editBtn.className = "act-btn"; editBtn.textContent = "Edit";
-          editBtn.onclick = () => startEdit(idx, bubble);
-          actions.appendChild(editBtn);
+          const ed = document.createElement("button"); ed.className = "act-btn"; ed.innerHTML = ICONS.edit; ed.title = "Edit"; ed.onclick = () => startEdit(idx, bubble); actions.appendChild(ed);
+          wrap.appendChild(actions);
         }
-        wrap.appendChild(actions); chatEl.appendChild(wrap);
+        chatEl.appendChild(wrap);
       });
       chatEl.scrollTop = chatEl.scrollHeight;
     }
 
     function startEdit(idx, bubble) {
       if (isSending) return;
-      const chat = getActiveChat(); const oldText = chat.messages[idx].text || "";
-      bubble.innerHTML = "";
+      const chat = getActiveChat(), oldText = chat.messages[idx].text || ""; bubble.innerHTML = "";
       const box = document.createElement("div"); box.className = "edit-box";
       const ta = document.createElement("textarea"); ta.value = oldText;
       const btns = document.createElement("div"); btns.className = "edit-btns";
-      const cancel = document.createElement("button"); cancel.textContent = "Cancel"; cancel.onclick = () => renderChat();
-      const save = document.createElement("button"); save.textContent = "Update"; save.style.background = "#ffffff"; save.style.color = "#18181b";
-      save.onclick = () => {
-        const updated = ta.value.trim(); if (!updated && !chat.messages[idx].image) return;
-        chat.messages[idx].text = updated; chat.messages = chat.messages.slice(0, idx + 1);
-        saveState(); renderChat(); sendToServer();
+      const c = document.createElement("button"); c.textContent = "Cancel"; c.onclick = () => renderChat();
+      const s = document.createElement("button"); s.textContent = "Update"; s.style.background = "#ffffff"; s.style.color = "#18181b";
+      s.onclick = () => {
+        const up = ta.value.trim(); if (!up && !chat.messages[idx].image) return;
+        chat.messages[idx].text = up; chat.messages = chat.messages.slice(0, idx + 1); saveState(); renderChat(); sendToServer();
       };
-      btns.append(cancel, save); box.append(ta, btns); bubble.appendChild(box); ta.focus();
+      btns.append(c, s); box.append(ta, btns); bubble.appendChild(box); ta.focus();
     }
 
-    function retryAt(idx) {
-      if (isSending) return;
-      const chat = getActiveChat(); chat.messages = chat.messages.slice(0, idx);
-      saveState(); renderChat(); sendToServer();
-    }
-
+    function retryAt(idx) { if (isSending) return; const c = getActiveChat(); c.messages = c.messages.slice(0, idx); saveState(); renderChat(); sendToServer(); }
     function renderAll() { renderSidebar(); renderChat(); }
-    function quickAsk(text) { inputEl.value = text; formEl.dispatchEvent(new Event("submit")); }
+    function quickAsk(t) { inputEl.value = t; formEl.dispatchEvent(new Event("submit")); }
 
-    function isImageGenPrompt(text) {
-      return /^(create|generate|make|draw|design|paint|show)\b.*\b(image|photo|picture|pic|logo|wallpaper|art|drawing|portrait|illustration)\b/i.test(text);
-    }
-    function isImageEditPrompt(text) {
-      return /\b(edit|change|replace|remove|erase|add|put|make it|turn into|convert|background|wear|wearing|hair|clothes|shirt|suit|color|style|anime|cartoon|3d|realistic)\b/i.test(text);
-    }
-    function isPdfPrompt(text) {
-      return /\b(make|create|generate|export|write|prepare)\b.*\bpdf\b|\bas a pdf\b|\bto pdf\b/i.test(text);
-    }
+    function isImageGenPrompt(t) { return /^(create|generate|make|draw|design|paint|show)\b.*\b(image|photo|picture|pic|logo|wallpaper|art|drawing|portrait|illustration)\b/i.test(t); }
+    function isImageEditPrompt(t) { return /\b(edit|change|replace|remove|erase|add|put|make it|turn into|convert|background|wear|wearing|hair|clothes|shirt|suit|color|style|anime|cartoon|3d|realistic)\b/i.test(t); }
+    function isPdfPrompt(t) { return /\b(make|create|generate|export|write|prepare)\b.*\bpdf\b|\bas a pdf\b|\bto pdf\b/i.test(t); }
 
     function showLoader(label) {
-      const loadWrap = document.createElement("div"); loadWrap.className = "msg-wrap bot";
-      loadWrap.innerHTML = `
-        <div class="msg"><div class="think-row">
-          <div class="logo-spinner">
-            <svg class="spin-ring" viewBox="0 0 512 512">
-              <defs><linearGradient id="ringS" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="50%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#475569"/></linearGradient></defs>
-              <g transform="translate(256 256) scale(1.42) translate(-256 -256)"><path d="M146 336 A136 136 0 0 1 146 176 M220 125 A136 136 0 0 1 288 124 M362 171 A136 136 0 0 1 362 341 M288 388 A136 136 0 0 1 220 387" fill="none" stroke="url(#ringS)" stroke-width="26" stroke-linecap="butt"/></g>
-            </svg>
-            <svg viewBox="0 0 512 512">
-              <defs><linearGradient id="kS" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="50%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#475569"/></linearGradient></defs>
-              <g transform="translate(256 256) scale(1.42) translate(-256 -256)"><path d="M158 124 L204 104 V236 L304 126 H362 L244 256 L362 386 H304 L204 276 V408 L158 388 Z" fill="#ffffff" stroke="#ffffff" stroke-width="22" stroke-linejoin="round"/><path d="M158 124 L204 104 V236 L304 126 H362 L244 256 L362 386 H304 L204 276 V408 L158 388 Z" fill="url(#kS)"/></g>
-            </svg>
-          </div>
-          <span>${label}</span>
-        </div></div>`;
-      chatEl.appendChild(loadWrap); chatEl.scrollTop = chatEl.scrollHeight;
+      const w = document.createElement("div"); w.className = "msg-wrap bot";
+      w.innerHTML = `<div class="msg"><div class="think-row"><div class="logo-spinner"><svg class="spin-ring" viewBox="0 0 512 512"><defs><linearGradient id="ringS" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="50%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#475569"/></linearGradient></defs><g transform="translate(256 256) scale(1.42) translate(-256 -256)"><path d="M146 336 A136 136 0 0 1 146 176 M220 125 A136 136 0 0 1 288 124 M362 171 A136 136 0 0 1 362 341 M288 388 A136 136 0 0 1 220 387" fill="none" stroke="url(#ringS)" stroke-width="26"/></g></svg><svg viewBox="0 0 512 512"><defs><linearGradient id="kS" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="50%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#475569"/></linearGradient></defs><g transform="translate(256 256) scale(1.42) translate(-256 -256)"><path d="M158 124 L204 104 V236 L304 126 H362 L244 256 L362 386 H304 L204 276 V408 L158 388 Z" fill="#ffffff" stroke="#ffffff" stroke-width="22" stroke-linejoin="round"/><path d="M158 124 L204 104 V236 L304 126 H362 L244 256 L362 386 H304 L204 276 V408 L158 388 Z" fill="url(#kS)"/></g></svg></div><span>${label}</span></div></div>`;
+      chatEl.appendChild(w); chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    function animateTyping(msgObj, fullText) {
+      return new Promise((resolve) => {
+        const words = fullText.split(" ");
+        if (words.length <= 8) { delete msgObj.displayText; renderChat(); resolve(); return; }
+        let i = 0; const step = Math.max(3, Math.ceil(words.length / 28));
+        const timer = setInterval(() => {
+          i += step;
+          if (i >= words.length) { clearInterval(timer); delete msgObj.displayText; renderChat(); resolve(); return; }
+          msgObj.displayText = words.slice(0, i).join(" "); renderChat();
+        }, 28);
+      });
     }
 
     async function sendToServer() {
-      const chat = getActiveChat();
-      const lastUser = chat.messages[chat.messages.length - 1] || {};
-      const userText = lastUser.text || "";
-      const hasPhoto = lastUser.image && lastUser.image.mimeType !== "application/pdf";
+      const chat = getActiveChat(), lastUser = chat.messages[chat.messages.length - 1] || {}, userText = lastUser.text || "";
+      const hasPhoto = lastUser.image && lastUser.image.mimeType?.startsWith("image/");
       const wantEdit = hasPhoto && isImageEditPrompt(userText);
-      const wantGen = !lastUser.image && isImageGenPrompt(userText);
+      const wantGen = !lastUser.image && !lastUser.rawText && isImageGenPrompt(userText);
       const wantPdf = !wantEdit && !wantGen && isPdfPrompt(userText);
 
       isSending = true; sendBtn.disabled = true;
@@ -502,38 +567,31 @@
         if (wantEdit || wantGen) {
           const res = await fetch("/api/image", {
             method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              prompt: userText,
-              image: wantEdit ? lastUser.image : undefined,
-              width: lastUser.w || 768,
-              height: lastUser.h || 768
-            })
+            body: JSON.stringify({ prompt: userText, image: wantEdit ? lastUser.image : undefined, width: lastUser.w || 768, height: lastUser.h || 768 })
           });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.error || "Image failed");
+          const data = await res.json(); if (!res.ok) throw new Error(data.error || "Image failed");
           chat.messages.push({ role: "model", text: wantEdit ? "Here is your edited image:" : "Here is your generated image:", replyImage: data.image });
-          saveState();
-          return;
+          saveState(); isSending = false; sendBtn.disabled = false; renderAll(); return;
         }
 
         const recent = chat.messages.slice(-10).map((m, i, arr) => ({
           role: m.role,
-          text: m.text || (m.image ? "Please read and help me with this file." : ""),
+          text: (m.rawText ? `[File: ${m.fileName}]\n${m.rawText}\n\n` : "") + (m.text || (m.image ? "Please analyze and help with this file." : "")),
           image: i >= arr.length - 2 ? m.image : undefined
         }));
         const res = await fetch("/api/chat", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ history: recent })
+          body: JSON.stringify({ history: recent, memory: localStorage.getItem(MEM_KEY) || "" })
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Something went wrong");
+        const data = await res.json(); if (!res.ok) throw new Error(data.error || "Something went wrong");
 
-        chat.messages.push({ role: "model", text: data.reply, thought: data.thought || "", isPdf: wantPdf });
-        saveState();
+        const botMsg = { role: "model", text: data.reply, thought: data.thought || "", sources: data.sources || [], isPdf: wantPdf, displayText: "" };
+        chat.messages.push(botMsg); isSending = false; sendBtn.disabled = false;
+        await animateTyping(botMsg, data.reply);
+        saveState(); renderAll();
         if (wantPdf) exportPdf(chat.title, data.reply);
       } catch (err) {
         chat.messages.push({ role: "model", text: "Error: " + err.message });
-      } finally {
         isSending = false; sendBtn.disabled = false; renderAll();
       }
     }
@@ -542,25 +600,21 @@
       e.preventDefault(); if (isSending) return;
       const message = inputEl.value.trim(); if (!message && !pendingFile) return;
       const chat = getActiveChat();
-      if (chat.messages.length === 0) chat.title = (message || pendingFile?.name || "File question").slice(0, 32);
+      if (!chat.messages.length) chat.title = (message || pendingFile?.name || "File question").slice(0, 32);
       const msgObj = { role: "user", text: message };
       if (pendingFile) {
-        msgObj.image = { mimeType: pendingFile.mimeType, data: pendingFile.data };
-        if (pendingFile.name) msgObj.fileName = pendingFile.name;
-        if (pendingFile.w) { msgObj.w = pendingFile.w; msgObj.h = pendingFile.h; }
+        if (pendingFile.textFile) { msgObj.rawText = pendingFile.textFile; msgObj.fileName = pendingFile.name; }
+        else { msgObj.image = { mimeType: pendingFile.mimeType, data: pendingFile.data }; if (pendingFile.name) msgObj.fileName = pendingFile.name; if (pendingFile.w) { msgObj.w = pendingFile.w; msgObj.h = pendingFile.h; } }
       }
-      chat.messages.push(msgObj); inputEl.value = ""; clearPendingFile();
-      saveState(); renderAll(); sendToServer();
+      chat.messages.push(msgObj); inputEl.value = ""; clearPendingFile(); saveState(); renderAll(); sendToServer();
     });
 
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRec) {
-      micBtn.style.display = "grid";
-      const recognition = new SpeechRec(); recognition.interimResults = false;
-      micBtn.onclick = () => { recognition.lang = navigator.language || "en-IN"; micBtn.classList.add("listening"); recognition.start(); };
-      recognition.onresult = (e) => { inputEl.value = e.results[0][0].transcript; };
-      recognition.onend = () => micBtn.classList.remove("listening");
-      recognition.onerror = () => micBtn.classList.remove("listening");
+      micBtn.style.display = "grid"; const rec = new SpeechRec(); rec.interimResults = false;
+      micBtn.onclick = () => { rec.lang = navigator.language || "en-IN"; micBtn.classList.add("listening"); rec.start(); };
+      rec.onresult = (e) => { inputEl.value = e.results[0][0].transcript; };
+      rec.onend = () => micBtn.classList.remove("listening"); rec.onerror = () => micBtn.classList.remove("listening");
     }
 
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
